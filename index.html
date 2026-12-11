@@ -1,0 +1,126 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layar Lobi DPW PKS Sumbar</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#fff;color:#14181f;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{height:15vh;display:flex;align-items:center;padding:0 2vw;border-bottom:.8vh solid #fe5000}
+#jam{font-size:10vh;font-weight:800;color:#fe5000;font-variant-numeric:tabular-nums}
+#tengah{flex:1;text-align:center;padding:0 2vw;min-width:0}
+h1{font-size:2.4vw;line-height:1.2}#sub{font-size:2.2vh;color:#555}
+#tgl{text-align:right;font-size:2.6vh;font-weight:700}#hij{font-weight:400;color:#555}
+main{flex:1;position:relative;background:#14181f;min-height:0}
+.lapis{position:absolute;top:0;left:0;width:100%;height:100%;border:0;visibility:hidden}.aktif{visibility:visible}
+#slide{background:#fff;object-fit:contain}
+#hitung{position:absolute;left:0;bottom:0;background:#14181f;color:#fff;font-size:3vh;font-weight:700;padding:.8vh 1.5vw;z-index:2}
+#salat{display:flex;height:13vh}
+#salat div{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:2.6vh;border-right:1px solid #ddd}
+#salat b{font-size:5.4vh}#salat .next{background:#fe5000;color:#fff}
+footer{height:7vh;background:#fe5000;color:#fff;overflow:hidden;white-space:nowrap;font-size:4vh;line-height:7vh}
+#jalan{display:inline-block;padding-left:100vw;animation:jalan 30s linear infinite}
+@keyframes jalan{to{transform:translateX(-100%)}}
+#mulai{position:fixed;right:1vw;top:17vh;z-index:10;font-size:3vh;padding:1.5vh 2vw;background:#fe5000;color:#fff;border:.5vh solid #fff;border-radius:1vh}
+#azan{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9;background:#fe5000;color:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#azan h2{font-size:7vw;line-height:1.1}#azan p{font-size:3vw;margin-top:3vh}#azan b{font-size:6vw;margin-top:4vh;font-variant-numeric:tabular-nums}
+#sumber{font-weight:400;font-size:1.6vh;color:#777}
+.penuh header,.penuh #salat,.penuh footer,.penuh #hitung{display:none}
+</style></head><body>
+<header><div id="jam">--:--</div><div id="tengah"><h1 id="judul"></h1><p id="sub"></p></div><div id="tgl"><div id="mas"></div><div id="hij"></div><div id="sumber"></div></div></header>
+<main><img id="slide" class="lapis" alt=""><div id="yt" class="lapis"><div id="pemain"></div></div><iframe id="buku" class="lapis" title="Buku Tahunan"></iframe><div id="hitung"></div></main>
+<div id="salat"></div><footer><span id="jalan"></span></footer>
+<div id="azan"><h2 id="azanJudul"></h2><p>Mari tunaikan salat. Mohon nonaktifkan nada dering ponsel.</p><b id="azanSisa"></b></div>
+<button id="mulai">Tekan OK untuk menyalakan suara</button>
+<script>
+var C,mentah="",urut=["banner","video","buku"],bagian=-1,T=[],player,ytSiap=false,suara=false,jalanMulai=false,azan=false,auto=null,cobaLagi=0;
+try{auto=JSON.parse(localStorage.getItem("jadwal_padang"))}catch(e){}
+function $(i){return document.getElementById(i)}
+function nanti(f,d){T.push(setTimeout(f,d*1000))}
+function ulang(f,d){T.push(setInterval(f,d*1000))}
+function bersih(){T.forEach(function(t){clearTimeout(t);clearInterval(t)});T=[];if(player&&player.stopVideo)player.stopVideo()}
+function tampil(id){document.body.classList.toggle("penuh",id==="yt");["slide","yt","buku"].forEach(function(x){$(x).classList.toggle("aktif",x===id)});if(id!=="buku")$("buku").removeAttribute("src")}
+function idYT(u){var m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/);return m?m[1]:null}
+function ada(n){if(n==="banner")return C.banner.length;if(n==="video")return ytSiap&&C.video.filter(idYT).length;return !!C.buku}
+function lanjut(arah){
+ if(azan)return;
+ bersih();
+ if(C.mode!=="otomatis"&&ada(C.mode))return main(C.mode);
+ for(var i=0;i<3;i++){bagian=(bagian+(arah||1)+3)%3;if(ada(urut[bagian]))return main(urut[bagian])}
+ nanti(lanjut,10)
+}
+function main(n){
+ var i=0;
+ if(n==="banner"){tampil("slide");(function g(){if(i>=C.banner.length)return lanjut();$("slide").src=C.banner[i++];nanti(g,C.detikBanner)})()}
+ if(n==="video"){tampil("yt");var v=C.video.map(idYT).filter(Boolean),batas,cek;
+  var putar=function(){clearTimeout(batas);clearTimeout(cek);if(i>=v.length)return lanjut();
+   suara?player.unMute():player.mute();player.loadVideoById(v[i++]);
+   batas=setTimeout(putar,C.maksMenitVideo*60000);T.push(batas);
+   cek=setTimeout(function(){if(player.getPlayerState()!==1)putar()},45000);T.push(cek)};
+  window.videoSelesai=putar;putar()}
+ if(n==="buku"){tampil("buku");var f=$("buku");f.src=C.buku;
+  ulang(function(){try{var d=f.contentDocument,info=d.getElementById("info").textContent;
+    if(info==="Cover belakang")return lanjut();d.getElementById("next").click()}catch(e){}},C.detikHalaman);
+  nanti(lanjut,C.maksMenitBuku*60)}
+}
+function onYouTubeIframeAPIReady(){player=new YT.Player("pemain",{width:"100%",height:"100%",playerVars:{autoplay:1,controls:0,rel:0,playsinline:1},events:{
+ onReady:function(){ytSiap=true},
+ onStateChange:function(e){if(e.data===0&&$("yt").classList.contains("aktif"))window.videoSelesai()},
+ onError:function(){if($("yt").classList.contains("aktif"))window.videoSelesai()}}});}
+function muat(){fetch("config.json?t="+Date.now()).then(function(r){return r.text()}).then(function(s){
+ if(s===mentah)return;var d=JSON.parse(s);mentah=s;C=d;
+ $("judul").textContent=C.judul;$("sub").textContent=C.subjudul;$("jalan").textContent=C.teks;
+ $("jalan").style.animationDuration=Math.max(20,C.teks.length/5)+"s";
+ if(jalanMulai){bagian=-1;lanjut()}else{jalanMulai=true;setTimeout(lanjut,3000)}
+}).catch(function(){})}
+function ambil(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function pakai(tgl,sumber,a){
+ if(!a.every(function(x){return /^\d\d:\d\d/.test(x)}))throw 0;
+ var j={};["Imsak","Subuh","Terbit","Zuhur","Ashar","Maghrib","Isya"].forEach(function(k,i){j[k]=a[i].slice(0,5)});
+ auto={tgl:tgl,sumber:sumber,jadwal:j};try{localStorage.setItem("jadwal_padang",JSON.stringify(auto))}catch(e){}}
+function ambilJadwal(tgl){
+ var p=tgl.split("-"),m="https://api.myquran.com/v2/sholat/";
+ ambil(m+"kota/cari/padang").then(function(r){
+  var k=r.data.filter(function(x){return x.lokasi.toUpperCase()==="KOTA PADANG"})[0];
+  return ambil(m+"jadwal/"+k.id+"/"+p.join("/"))
+ }).then(function(r){var x=r.data.jadwal;pakai(tgl,"Kemenag (myQuran)",[x.imsak,x.subuh,x.terbit,x.dzuhur,x.ashar,x.maghrib,x.isya])})
+ .catch(function(){return ambil("https://api.aladhan.com/v1/timingsByCity/"+p[2]+"-"+p[1]+"-"+p[0]+"?city=Padang&country=Indonesia&method=20").then(function(r){var x=r.data.timings;pakai(tgl,"Aladhan",[x.Imsak,x.Fajr,x.Sunrise,x.Dhuhr,x.Asr,x.Maghrib,x.Isha])})})
+ .catch(function(){})}
+var audio=null;
+try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+function aktifkanSuara(){if(audio&&audio.state==="suspended")audio.resume()}
+document.addEventListener("click",aktifkanSuara);document.addEventListener("keydown",aktifkanSuara);
+function alarm(lama){
+ if(!audio)return;aktifkanSuara();
+ for(var t=0;t<lama;t++)[0,.2,.4,.6].forEach(function(g){
+  var o=audio.createOscillator(),v=audio.createGain(),m=audio.currentTime+t+g;
+  o.type="square";o.frequency.value=1000;v.gain.value=.25;o.connect(v);v.connect(audio.destination);o.start(m);o.stop(m+.12)});
+}
+function detik(){
+ var n=new Date(),z={timeZone:"Asia/Jakarta"};
+ function f(l,o){o.timeZone=z.timeZone;return new Intl.DateTimeFormat(l,o).format(n)}
+ var hms=f("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ $("jam").textContent=hms.slice(0,5);
+ var hari=f("id-ID",{weekday:"long"});
+ $("mas").textContent=hari+", "+f("id-ID",{day:"numeric",month:"long",year:"numeric"});
+ try{$("hij").textContent=f("id-ID-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
+ if(!C)return;
+ var tgl=f("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}),otomatis=C.jadwalOtomatis!==false;
+ if(otomatis&&(!auto||auto.tgl!==tgl)&&Date.now()>cobaLagi){cobaLagi=Date.now()+300000;ambilJadwal(tgl)}
+ var oke=otomatis&&auto&&auto.tgl===tgl,J=oke?auto.jadwal:C.jadwal;
+ $("sumber").textContent="Jadwal Padang: "+(oke?auto.sumber:"input manual");
+ var p=hms.split(":"),s=p[0]*3600+p[1]*60+ +p[2],next=null,sisa=0,wajib=["Subuh","Zuhur","Ashar","Maghrib","Isya"];
+ wajib.concat("Subuh").some(function(k,i){var w=J[k].split(":"),t=w[0]*3600+w[1]*60+(i===5?86400:0);if(t>s){next=k;sisa=t-s;return true}return false});
+ function nama(k){return k==="Zuhur"&&/^jum/i.test(hari)?"Jum’at":k}
+ $("salat").innerHTML=Object.keys(J).map(function(k){return '<div class="'+(k===next?"next":"")+'">'+nama(k)+"<b>"+J[k]+"</b></div>"}).join("");
+ var d=function(x){return ("0"+Math.floor(x)).slice(-2)};
+ var lama=(C.menitSalat||15)*60,kini=null,habis=0,tes=location.search.match(/tes=(\w+)/);
+ wajib.forEach(function(k){var w=J[k].split(":"),t=w[0]*3600+w[1]*60;if(s>=t&&s<t+lama){kini=k;habis=t+lama-s}});
+ if(tes&&!kini){kini=tes[1];habis=lama}
+ if(kini){if(!azan){azan=true;bersih();tampil("");if(lama-habis<60)alarm(C.detikAlarm===undefined?10:C.detikAlarm)}
+  $("azan").style.display="flex";$("azanJudul").textContent="Saatnya salat "+nama(kini);$("azanSisa").textContent=d(habis/60)+":"+d(habis%60)}
+ else if(azan){azan=false;$("azan").style.display="none";lanjut()}
+ $("hitung").textContent=next?nama(next)+" -"+d(sisa/3600)+":"+d(sisa%3600/60)+":"+d(sisa%60):"";
+}
+$("mulai").onclick=function(){suara=true;if(player&&player.unMute)player.unMute();var e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen();this.style.display="none"};
+$("mulai").focus();
+document.addEventListener("keydown",function(e){if(!C)return;if(e.key==="ArrowRight")lanjut(1);if(e.key==="ArrowLeft")lanjut(-1)});
+muat();setInterval(muat,60000);detik();setInterval(detik,1000);
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>
