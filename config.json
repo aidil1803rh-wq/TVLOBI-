@@ -2,13 +2,27 @@
  "judul": "Selamat Datang di Kantor DPW PKS Sumatera Barat",
  "subjudul": "Silakan melapor ke petugas penerima tamu",
  "teks": "Selamat datang di Kantor DPW PKS Sumatera Barat. Ikuti kami di PKS Sumbar, PKSTV Sumbar, dan sumbar.pks.id",
- "jadwal": {"Imsak":"04:43","Subuh":"04:53","Terbit":"06:03","Zuhur":"12:15","Ashar":"15:40","Maghrib":"18:20","Isya":"19:34"},
+ "jadwal": {
+  "Imsak": "04:43",
+  "Subuh": "04:53",
+  "Terbit": "06:03",
+  "Zuhur": "12:15",
+  "Ashar": "15:40",
+  "Maghrib": "18:20",
+  "Isya": "19:34"
+ },
  "jadwalOtomatis": true,
  "menitSalat": 15,
  "detikAlarm": 10,
- "banner": ["banner/1.png","banner/2.png","banner/3.png"],
+ "banner": [
+  "banner/1.png",
+  "banner/2.png",
+  "banner/3.png"
+ ],
  "detikBanner": 12,
- "video": [],
+ "video": [
+  "https://youtu.be/onyID0vxG6I?si=27GUkAKydGXctBDy"
+ ],
  "maksMenitVideo": 60,
  "buku": "https://aidil1803rh-wq.github.io/BUKUTAHUNAN/?v=2",
  "detikHalaman": 7,
