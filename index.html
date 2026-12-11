@@ -36,7 +36,7 @@ function $(i){return document.getElementById(i)}
 function nanti(f,d){T.push(setTimeout(f,d*1000))}
 function ulang(f,d){T.push(setInterval(f,d*1000))}
 function bersih(){T.forEach(function(t){clearTimeout(t);clearInterval(t)});T=[];if(player&&player.stopVideo)player.stopVideo()}
-function tampil(id){document.body.classList.toggle("penuh",id==="yt");["slide","yt","buku"].forEach(function(x){$(x).classList.toggle("aktif",x===id)});if(id!=="buku")$("buku").removeAttribute("src")}
+function tampil(id){document.body.classList.toggle("penuh",id==="yt"||id==="buku");["slide","yt","buku"].forEach(function(x){$(x).classList.toggle("aktif",x===id)});if(id!=="buku")$("buku").removeAttribute("src")}
 function idYT(u){var m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/);return m?m[1]:null}
 function ada(n){if(n==="banner")return C.banner.length;if(n==="video")return ytSiap&&C.video.filter(idYT).length;return !!C.buku}
 function lanjut(arah){
