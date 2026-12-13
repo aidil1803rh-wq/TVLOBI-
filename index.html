@@ -128,6 +128,6 @@ function detik(){
 }
 $("mulai").onclick=function(){suara=true;if(player&&player.unMute)player.unMute();var e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen();this.style.display="none"};
 $("mulai").focus();
-document.addEventListener("keydown",function(e){if(!C)return;if(e.key==="ArrowRight")lanjut(1);if(e.key==="ArrowLeft")lanjut(-1)});
+document.addEventListener("keydown",function(e){suara=true;try{player.unMute()}catch(x){}$("mulai").style.display="none";if(!C)return;if(e.key==="ArrowRight")lanjut(1);if(e.key==="ArrowLeft")lanjut(-1)});
 muat();setInterval(muat,60000);detik();setInterval(detik,1000);
 </script><script src="https://www.youtube.com/iframe_api"></script></body></html>
