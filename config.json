@@ -20,10 +20,13 @@
   "banner/3.png"
  ],
  "detikBanner": 12,
- "video": [],
+ "video": [
+  "https://youtu.be/RIIllqDy5QE?si=cx0AAiW5rVUhIqk_",
+  "https://youtube.com/playlist?list=RDRIIllqDy5QE&playnext=1&si=c_lgU4mjZTglA2Xf"
+ ],
  "maksMenitVideo": 60,
  "buku": "https://aidil1803rh-wq.github.io/BUKUTAHUNAN/?v=2",
  "detikHalaman": 7,
  "maksMenitBuku": 5,
- "mode": "buku"
+ "mode": "video"
 }
