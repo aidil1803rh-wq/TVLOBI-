@@ -52,8 +52,10 @@ function main(n){
  if(n==="video"){tampil("yt");var v=C.video.map(idYT).filter(Boolean),batas,cek;
   var putar=function(){clearTimeout(batas);clearTimeout(cek);if(i>=v.length)return lanjut();
    suara?player.unMute():player.mute();player.loadVideoById(v[i++]);
-   batas=setTimeout(putar,C.maksMenitVideo*60000);T.push(batas);
-   cek=setTimeout(function(){if(player.getPlayerState()!==1)putar()},45000);T.push(cek)};
+   batas=setTimeout(putar,(C.maksMenitVideo||60)*60000);T.push(batas);
+   cek=setTimeout(function(){var st=player.getPlayerState();if(st===1||st===2||st===3)return;
+    player.mute();player.playVideo();
+    cek=setTimeout(function(){if(player.getPlayerState()!==1)putar()},30000);T.push(cek)},45000);T.push(cek)};
   window.videoSelesai=putar;putar()}
  if(n==="buku"){tampil("buku");var f=$("buku");f.src=C.buku;
   ulang(function(){try{var d=f.contentDocument,info=d.getElementById("info").textContent;
@@ -62,7 +64,7 @@ function main(n){
 }
 function onYouTubeIframeAPIReady(){player=new YT.Player("pemain",{width:"100%",height:"100%",playerVars:{autoplay:1,controls:0,rel:0,playsinline:1},events:{
  onReady:function(){ytSiap=true},
- onStateChange:function(e){if(e.data===0&&$("yt").classList.contains("aktif"))window.videoSelesai()},
+ onStateChange:function(e){if(e.data===2&&$("yt").classList.contains("aktif"))player.playVideo();if(e.data===0&&$("yt").classList.contains("aktif"))window.videoSelesai()},
  onError:function(){if($("yt").classList.contains("aktif"))window.videoSelesai()}}});}
 function muat(){fetch("config.json?t="+Date.now()).then(function(r){return r.text()}).then(function(s){
  if(s===mentah)return;var d=JSON.parse(s);mentah=s;C=d;
