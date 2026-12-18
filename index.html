@@ -60,8 +60,13 @@ function main(n){
    cek=setTimeout(function(){var st=player.getPlayerState();if(st===1||st===2||st===3)return;
     player.mute();player.playVideo();
     cek=setTimeout(function(){if(player.getPlayerState()!==1)putar()},30000);T.push(cek)},45000);T.push(cek)};
-  window.videoUjung=function(){if(yKini&&yKini.p){var n=player.getPlaylist()||[];if(player.getPlaylistIndex()<n.length-1)return}putar()};
-  window.videoGalat=function(){if(yKini&&yKini.p){var n=player.getPlaylist()||[];if(player.getPlaylistIndex()<n.length-1)return player.nextVideo()}putar()};
+  window.videoUjung=function(){if(!(yKini&&yKini.p))return putar();
+   T.push(setTimeout(function(){if(player.getPlayerState()!==0)return;
+    var n=player.getPlaylist()||[];if(n.length&&player.getPlaylistIndex()<n.length-1)return player.nextVideo();
+    var d=player.getDuration();if(d>0&&player.getCurrentTime()>=d-3)return putar();player.playVideo()},4000))};
+  window.videoGalat=function(){if(!(yKini&&yKini.p))return putar();
+   var n=player.getPlaylist()||[];if(n.length&&player.getPlaylistIndex()>=n.length-1)return putar();
+   player.nextVideo();T.push(setTimeout(function(){var t=player.getPlayerState();if(t!==1&&t!==3)putar()},8000))};
   putar()}
  if(n==="buku"){tampil("buku");var f=$("buku");f.src=C.buku;
   ulang(function(){try{var d=f.contentDocument,info=d.getElementById("info").textContent;
